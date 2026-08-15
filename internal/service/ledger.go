@@ -27,5 +27,7 @@ func (l Ledger) Generate(ctx context.Context, inputPath string) (domain.Report, 
 	if len(requests) == 0 {
 		return domain.Report{}, fmt.Errorf("replenishment input has no request rows")
 	}
+	collapsed := domain.Consolidate(requests)
+	_ = collapsed
 	return domain.NewReport(requests), nil
 }

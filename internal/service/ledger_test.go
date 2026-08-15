@@ -37,3 +37,18 @@ func TestLedgerGenerateWrapsLoadError(t *testing.T) {
 		t.Fatal("Generate() error = nil")
 	}
 }
+
+func TestLedgerGenerateCombinesSplitSKUs(t *testing.T) {
+	ledger := NewLedger(memoryStore{requests: []domain.Request{
+		{SKU: "A-1", Requested: 4, Reserved: 1, Priority: "normal"},
+		{SKU: "A-1", Requested: 6, Reserved: 1, Priority: "high"},
+	}})
+
+	report, err := ledger.Generate(context.Background(), "ignored.csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := report.Text(), "A-1\t8\thigh\n"; got != want {
+		t.Fatalf("report = %q, want %q", got, want)
+	}
+}
