@@ -19,12 +19,16 @@ var createReportFile = func(path string) (reportFile, error) {
 	return os.Create(path)
 }
 
-func WriteReport(path string, report domain.Report) error {
+func WriteReport(path string, report domain.Report) (err error) {
 	file, err := createReportFile(path)
 	if err != nil {
 		return fmt.Errorf("create report: %w", err)
 	}
-	defer file.Close()
+	defer func() {
+		if closeErr := file.Close(); err == nil && closeErr != nil {
+			err = fmt.Errorf("close report: %w", closeErr)
+		}
+	}()
 
 	writer := csv.NewWriter(file)
 	if err := writer.Write([]string{"sku", "outstanding", "priority"}); err != nil {
