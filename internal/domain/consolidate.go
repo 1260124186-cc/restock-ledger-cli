@@ -1,7 +1,8 @@
 package domain
 
 func Consolidate(requests []Request) []Request {
-	combined := requests[:0]
+	// 使用独立底层数组，避免汇总写入改写原始申请数据
+	combined := make([]Request, 0, len(requests))
 	positions := make(map[string]int, len(requests))
 	for _, request := range requests {
 		if index, ok := positions[request.SKU]; ok {
