@@ -21,12 +21,18 @@ func TestNewReportSortsPriorityThenSKU(t *testing.T) {
 	}
 }
 
-func TestNewReportWithNilPolicyUsesRequestPriority(t *testing.T) {
+func TestNewReportWithNilPolicyUsesDefaultSeasonalRules(t *testing.T) {
 	report := NewReportWithPolicy([]Request{
-		{SKU: "SEASONAL-1", Requested: 5, Reserved: 1, Priority: "normal"},
+		{SKU: "SEASONAL-2", Requested: 6, Reserved: 2, Priority: "normal"},
+		{SKU: "SEASONAL-1", Requested: 5, Reserved: 1, Priority: "low"},
+		{SKU: "SEASONAL-3", Requested: 7, Reserved: 2, Priority: "high"},
 	}, nil)
 
-	if got, want := report.Text(), "SEASONAL-1\t4\tnormal\n"; got != want {
+	const want = "" +
+		"SEASONAL-1\t4\thigh\n" +
+		"SEASONAL-3\t5\thigh\n" +
+		"SEASONAL-2\t4\tnormal\n"
+	if got := report.Text(); got != want {
 		t.Fatalf("report = %q, want %q", got, want)
 	}
 }

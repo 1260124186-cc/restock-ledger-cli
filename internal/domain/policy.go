@@ -14,12 +14,18 @@ func DefaultPriorityPolicy() *PriorityPolicy {
 
 func (p *PriorityPolicy) PriorityFor(request Request) string {
 	if strings.HasPrefix(request.SKU, "SEASONAL-") {
-		return p.Overrides[request.SKU]
+		if priority, ok := p.Overrides[request.SKU]; ok {
+			return priority
+		}
 	}
 	return request.Priority
 }
 
 func NewReportWithPolicy(requests []Request, policy *PriorityPolicy) Report {
+	if policy == nil {
+		policy = DefaultPriorityPolicy()
+	}
+
 	adjusted := append([]Request(nil), requests...)
 	for index := range adjusted {
 		adjusted[index].Priority = policy.PriorityFor(adjusted[index])

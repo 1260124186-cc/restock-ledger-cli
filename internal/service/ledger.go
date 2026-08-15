@@ -14,7 +14,10 @@ type Ledger struct {
 }
 
 func NewLedger(requests store.RequestStore) Ledger {
-	return Ledger{requests: requests}
+	return Ledger{
+		requests: requests,
+		policy:   domain.DefaultPriorityPolicy(),
+	}
 }
 
 func (l Ledger) Generate(ctx context.Context, inputPath string) (domain.Report, error) {
