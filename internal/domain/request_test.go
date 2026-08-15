@@ -20,3 +20,13 @@ func TestNewReportSortsPriorityThenSKU(t *testing.T) {
 		t.Fatalf("report text = %q, want %q", got, want)
 	}
 }
+
+func TestNewReportWithNilPolicyUsesRequestPriority(t *testing.T) {
+	report := NewReportWithPolicy([]Request{
+		{SKU: "SEASONAL-1", Requested: 5, Reserved: 1, Priority: "normal"},
+	}, nil)
+
+	if got, want := report.Text(), "SEASONAL-1\t4\tnormal\n"; got != want {
+		t.Fatalf("report = %q, want %q", got, want)
+	}
+}

@@ -10,6 +10,7 @@ import (
 
 type Ledger struct {
 	requests store.RequestStore
+	policy   *domain.PriorityPolicy
 }
 
 func NewLedger(requests store.RequestStore) Ledger {
@@ -27,5 +28,5 @@ func (l Ledger) Generate(ctx context.Context, inputPath string) (domain.Report, 
 	if len(requests) == 0 {
 		return domain.Report{}, fmt.Errorf("replenishment input has no request rows")
 	}
-	return domain.NewReport(requests), nil
+	return domain.NewReportWithPolicy(requests, l.policy), nil
 }

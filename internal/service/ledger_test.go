@@ -37,3 +37,17 @@ func TestLedgerGenerateWrapsLoadError(t *testing.T) {
 		t.Fatal("Generate() error = nil")
 	}
 }
+
+func TestLedgerGenerateUsesDefaultPriorityPolicy(t *testing.T) {
+	ledger := NewLedger(memoryStore{requests: []domain.Request{
+		{SKU: "SEASONAL-1", Requested: 5, Reserved: 1, Priority: "normal"},
+	}})
+
+	report, err := ledger.Generate(context.Background(), "ignored.csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := report.Text(), "SEASONAL-1\t4\thigh\n"; got != want {
+		t.Fatalf("report = %q, want %q", got, want)
+	}
+}
