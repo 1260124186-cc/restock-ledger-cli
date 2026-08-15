@@ -53,7 +53,7 @@ func (CSVStore) Load(ctx context.Context, path string) ([]domain.Request, error)
 		}
 		request, err := parseRequest(record)
 		if err != nil {
-			continue
+			return nil, fmt.Errorf("parse replenishment row %d: %w", row, err)
 		}
 		requests = append(requests, request)
 	}

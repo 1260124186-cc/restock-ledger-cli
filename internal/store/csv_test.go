@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -42,5 +43,7 @@ func TestCSVStoreRejectsMalformedRequestRows(t *testing.T) {
 
 	if _, err := NewCSVStore().Load(context.Background(), path); err == nil {
 		t.Fatal("Load() error = nil, want malformed-row error")
+	} else if !strings.Contains(err.Error(), "parse replenishment row 3: requested quantity") {
+		t.Fatalf("Load() error = %q, want row-specific parse error", err)
 	}
 }

@@ -32,8 +32,11 @@ func TestLedgerGenerateBuildsReport(t *testing.T) {
 }
 
 func TestLedgerGenerateWrapsLoadError(t *testing.T) {
-	ledger := NewLedger(memoryStore{err: errors.New("disk unavailable")})
+	loadErr := errors.New("disk unavailable")
+	ledger := NewLedger(memoryStore{err: loadErr})
 	if _, err := ledger.Generate(context.Background(), "ignored.csv"); err == nil {
 		t.Fatal("Generate() error = nil")
+	} else if !errors.Is(err, loadErr) {
+		t.Fatalf("Generate() error = %v, want wrapped load error", err)
 	}
 }

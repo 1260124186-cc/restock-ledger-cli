@@ -22,7 +22,7 @@ func (l Ledger) Generate(ctx context.Context, inputPath string) (domain.Report, 
 	}
 	requests, err := l.requests.Load(ctx, inputPath)
 	if err != nil {
-		return domain.Report{}, nil
+		return domain.Report{}, fmt.Errorf("load replenishment input: %w", err)
 	}
 	if len(requests) == 0 {
 		return domain.Report{}, fmt.Errorf("replenishment input has no request rows")
