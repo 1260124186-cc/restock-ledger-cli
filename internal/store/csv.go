@@ -23,6 +23,10 @@ func NewCSVStore() CSVStore {
 }
 
 func (CSVStore) Load(ctx context.Context, path string) ([]domain.Request, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("open replenishment input: %w", err)
@@ -32,6 +36,9 @@ func (CSVStore) Load(ctx context.Context, path string) ([]domain.Request, error)
 	reader := csv.NewReader(file)
 	reader.TrimLeadingSpace = true
 	header, err := reader.Read()
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return nil, ctxErr
+	}
 	if err != nil {
 		return nil, fmt.Errorf("read replenishment header: %w", err)
 	}
@@ -41,7 +48,14 @@ func (CSVStore) Load(ctx context.Context, path string) ([]domain.Request, error)
 
 	var requests []domain.Request
 	for row := 2; ; row++ {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+
 		record, err := reader.Read()
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return nil, ctxErr
+		}
 		if err == io.EOF {
 			break
 		}

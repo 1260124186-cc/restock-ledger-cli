@@ -17,12 +17,15 @@ func NewLedger(requests store.RequestStore) Ledger {
 }
 
 func (l Ledger) Generate(ctx context.Context, inputPath string) (domain.Report, error) {
-	requests, err := l.requests.Load(context.Background(), inputPath)
+	requests, err := l.requests.Load(ctx, inputPath)
 	if err != nil {
 		return domain.Report{}, fmt.Errorf("load replenishment requests: %w", err)
+	}
+	if err := ctx.Err(); err != nil {
+		return domain.Report{}, err
 	}
 	if len(requests) == 0 {
 		return domain.Report{}, fmt.Errorf("replenishment input has no request rows")
 	}
-	return domain.NewReport(requests), nil
+	return domain.NewReportContext(ctx, requests)
 }
