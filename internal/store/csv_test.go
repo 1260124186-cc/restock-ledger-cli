@@ -32,3 +32,16 @@ func TestCSVStoreRejectsBadHeader(t *testing.T) {
 		t.Fatal("Load() error = nil, want header error")
 	}
 }
+
+func TestCSVStoreStopsWhenContextIsCancelled(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "requests.csv")
+	if err := os.WriteFile(path, []byte("sku,requested,reserved,priority\nA-1,10,3,high\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	if _, err := NewCSVStore().Load(ctx, path); err != context.Canceled {
+		t.Fatalf("Load() error = %v, want context.Canceled", err)
+	}
+}

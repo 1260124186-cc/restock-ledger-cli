@@ -41,9 +41,6 @@ func (CSVStore) Load(ctx context.Context, path string) ([]domain.Request, error)
 
 	var requests []domain.Request
 	for row := 2; ; row++ {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
 		record, err := reader.Read()
 		if err == io.EOF {
 			break

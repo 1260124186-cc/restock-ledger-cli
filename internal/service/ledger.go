@@ -17,10 +17,7 @@ func NewLedger(requests store.RequestStore) Ledger {
 }
 
 func (l Ledger) Generate(ctx context.Context, inputPath string) (domain.Report, error) {
-	if err := ctx.Err(); err != nil {
-		return domain.Report{}, err
-	}
-	requests, err := l.requests.Load(ctx, inputPath)
+	requests, err := l.requests.Load(context.Background(), inputPath)
 	if err != nil {
 		return domain.Report{}, fmt.Errorf("load replenishment requests: %w", err)
 	}
