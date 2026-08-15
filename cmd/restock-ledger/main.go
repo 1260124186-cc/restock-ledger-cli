@@ -36,7 +36,7 @@ func main() {
 	}
 
 	if *outputPath != "" {
-		if err := store.WriteReport(*outputPath, report); err != nil {
+		if err := app.Export(*outputPath, report); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}

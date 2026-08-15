@@ -29,3 +29,10 @@ func (l Ledger) Generate(ctx context.Context, inputPath string) (domain.Report, 
 	}
 	return domain.NewReport(requests), nil
 }
+
+func (l Ledger) Export(path string, report domain.Report) error {
+	if err := store.WriteReport(path, report); err != nil {
+		return nil
+	}
+	return nil
+}

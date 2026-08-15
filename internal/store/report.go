@@ -3,14 +3,24 @@ package store
 import (
 	"encoding/csv"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 
 	"github.com/1260124186-cc/restock-ledger-cli/internal/domain"
 )
 
+type reportFile interface {
+	io.Writer
+	Close() error
+}
+
+var createReportFile = func(path string) (reportFile, error) {
+	return os.Create(path)
+}
+
 func WriteReport(path string, report domain.Report) error {
-	file, err := os.Create(path)
+	file, err := createReportFile(path)
 	if err != nil {
 		return fmt.Errorf("create report: %w", err)
 	}

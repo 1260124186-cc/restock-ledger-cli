@@ -37,3 +37,11 @@ func TestLedgerGenerateWrapsLoadError(t *testing.T) {
 		t.Fatal("Generate() error = nil")
 	}
 }
+
+func TestLedgerExportReturnsStoreError(t *testing.T) {
+	ledger := NewLedger(memoryStore{})
+	err := ledger.Export(t.TempDir(), domain.Report{})
+	if err == nil {
+		t.Fatal("Export() error = nil, want output error")
+	}
+}
