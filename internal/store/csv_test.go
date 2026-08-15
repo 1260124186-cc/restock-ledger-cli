@@ -32,3 +32,15 @@ func TestCSVStoreRejectsBadHeader(t *testing.T) {
 		t.Fatal("Load() error = nil, want header error")
 	}
 }
+
+func TestCSVStoreRejectsMalformedRequestRows(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "requests.csv")
+	content := "sku,requested,reserved,priority\nA-1,10,3,high\nB-2,not-a-number,1,normal\n"
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := NewCSVStore().Load(context.Background(), path); err == nil {
+		t.Fatal("Load() error = nil, want malformed-row error")
+	}
+}
